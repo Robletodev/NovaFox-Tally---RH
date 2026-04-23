@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Dashboard empresarial para registro, consulta y gestion de empleados con base de datos local."
+  >
+  <title>NovaFox RH 🦊| Registro de Empleados</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="dashboard-shell">
+    <aside class="sidebar">
+      <div class="brand-block">
+        <span class="brand-block__eyebrow">Gestion de talento</span>
+        <h1>🦊NovaFox Tally-RH</h1>
+        <p>Dashboard para registro, consulta y seguimiento del personal.</p>
+      </div>
+
+      <div class="sidebar-card">
+        <span class="sidebar-card__label">Modulo activo</span>
+        <strong>Registro de empleados</strong>
+        <p>Basado en la estructura del archivo maestro de personal.</p>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Secciones del dashboard">
+        <a class="is-active" href="#dashboard-overview">Resumen ejecutivo</a>
+        <a href="#consulta-panel">Consulta de empleados</a>
+        <a href="#agrupaciones-panel">Agrupaciones</a>
+      </nav>
+        <span>🚀 Desarrollado por - Alejandro Robleto</span>
+      <div class="sidebar-foot">
+        <span class="status-dot"></span>
+        <span id="database-status">Base de datos local lista</span>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="section-tag">Dashboard empresarial</p>
+          <h2>Control & Registro</h2>
+        </div>
+        <div class="topbar__actions">
+          <button class="button button--ghost" id="focus-search-button" type="button">Hacer consulta</button>
+          <button class="button button--primary" id="open-register-modal" type="button">Hacer registro</button>
+        </div>
+      </header>
+
+      <main class="workspace-grid">
+        <section class="hero-panel panel reveal" id="dashboard-overview">
+          <div class="hero-panel__copy">
+            <p class="section-tag">Control centralizado</p>
+            <h2>Registra colaboradores, consulta expedientes y organiza por tienda o sociedad.</h2>
+            <p>
+              La base esta preparada para crecer: puedes agregar campos nuevos y abrir
+              categorias adicionales cuando tu operacion lo necesite y compartir o descargar en formato PDF la informacion del colaborador.
+            </p>
+          </div>
+
+          <div class="hero-panel__actions">
+            <button class="button button--primary" id="hero-register" type="button">Nuevo empleado</button>
+            <button class="button button--ghost" id="open-category-modal" type="button">Nueva categoria</button>
+          </div>
+        </section>
+
+        <section class="metrics-row reveal" aria-label="Indicadores principales">
+          <article class="metric-card panel">
+            <span class="metric-card__label">Empleados registrados</span>
+            <strong id="total-employees">0</strong>
+            <p id="total-employees-caption">Base inicial vacia</p>
+          </article>
+
+          <article class="metric-card panel">
+            <span class="metric-card__label">Bajas y renuncias</span>
+            <strong id="total-resignations">0</strong>
+            <p id="total-resignations-caption">Sin movimientos de salida</p>
+          </article>
+
+          <article class="metric-card panel">
+            <span class="metric-card__label">Tiendas / sociedades</span>
+            <strong id="total-groups">0</strong>
+            <p id="total-groups-caption">Sin agrupaciones aun</p>
+          </article>
+        </section>
+
+        <section class="charts-row reveal">
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-tag">Grafico principal</p>
+                <h3>Cantidad de Colaboradoeres registrados</h3>
+              </div>
+              <span class="panel-pill">Altas vs estado actual</span>
+            </div>
+            <canvas id="registered-chart" width="520" height="280" aria-label="Grafico de empleados registrados"></canvas>
+          </article>
+
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-tag">Grafico de bajas</p>
+                <h3>Renuncias por tienda o sociedad</h3>
+              </div>
+              <span class="panel-pill">Distribucion operativa</span>
+            </div>
+            <canvas id="resignations-chart" width="520" height="280" aria-label="Grafico de bajas por agrupacion"></canvas>
+          </article>
+        </section>
+
+        <section class="action-row panel reveal">
+          <div>
+            <p class="section-tag">Acciones rapidas</p>
+            <h3>Gestiona el expediente sin salir del dashboard</h3>
+          </div>
+
+          <div class="action-row__buttons">
+            <button class="button button--primary" id="action-register" type="button">Hacer registro</button>
+            <button class="button button--ghost" id="action-search" type="button">Buscar empleado</button>
+            <button class="button button--ghost" id="open-field-modal" type="button">Agregar campo</button>
+          </div>
+        </section>
+
+        <section class="search-layout reveal" id="consulta-panel">
+          <article class="panel search-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-tag">Consulta inteligente</p>
+                <h3>Buscar empleado</h3>
+              </div>
+            </div>
+
+            <div class="search-bar">
+              <input
+                id="employee-search"
+                type="search"
+                placeholder="Busca por cedula, nombre o apellido"
+                aria-label="Buscar por cedula, nombre o apellido"
+              >
+              <button class="button button--primary" id="search-button" type="button">Consultar</button>
+            </div>
+
+            <div class="result-meta">
+              <span id="results-count">0 resultados</span>
+              <button class="text-button" id="clear-search" type="button">Limpiar</button>
+            </div>
+
+            <div class="results-list" id="search-results" aria-live="polite"></div>
+          </article>
+
+          <article class="panel detail-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-tag">Ficha de colaborador</p>
+                <h3>Detalle completo del expediente</h3>
+              </div>
+            </div>
+
+            <div class="detail-placeholder" id="detail-placeholder">
+              Selecciona un empleado desde la consulta para ver su informacion completa,
+              exportarla en PDF o compartirla.
+            </div>
+
+            <div class="employee-detail" id="employee-detail" hidden>
+              <div class="employee-detail__header">
+                <div>
+                  <p class="section-tag" id="detail-group-label">Tienda / sociedad</p>
+                  <h3 id="detail-name">Sin empleado seleccionado</h3>
+                  <p id="detail-role">Puesto</p>
+                </div>
+
+                <div class="detail-actions">
+                  <button class="button button--ghost" id="edit-record" type="button">Editar ficha</button>
+                  <button class="button button--ghost" id="export-pdf" type="button">Exportar PDF</button>
+                  <button class="button button--danger" id="delete-record" type="button">Borrar registro</button>
+                  <button class="button button--primary" id="share-record" type="button">Compartir</button>
+                </div>
+              </div>
+
+              <div class="employee-detail__body" id="detail-sections"></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel reveal" id="agrupaciones-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-tag">Agrupaciones</p>
+              <h3>Empleados organizados por tienda y sociedad</h3>
+            </div>
+            <span class="panel-pill">Vista operativa</span>
+          </div>
+
+          <div class="group-board" id="group-board"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal" id="employee-modal" hidden>
+    <div class="modal__backdrop" data-close-modal="employee-modal"></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="employee-modal-title">
+      <div class="modal__header">
+        <div>
+          <p class="section-tag">Formulario dinamico</p>
+          <h3 id="employee-modal-title">Registrar empleado</h3>
+          <p class="modal__copy">
+            Completa los campos por categoria. La estructura base viene del Excel y puede crecer contigo.
+          </p>
+        </div>
+
+        <div class="modal__header-actions">
+          <button class="button button--ghost button--compact" id="inline-add-field" type="button">Agregar campo</button>
+          <button class="button button--ghost button--compact" id="inline-add-category" type="button">Nueva categoria</button>
+          <button class="icon-button" type="button" data-close-modal="employee-modal" aria-label="Cerrar formulario">×</button>
+        </div>
+      </div>
+
+      <div class="tab-strip" id="category-tabs"></div>
+
+      <form class="employee-form" id="employee-form">
+        <div class="form-sections" id="form-sections"></div>
+
+        <div class="modal__footer">
+          <p id="form-status">Los datos se guardan en la base local del navegador.</p>
+          <div class="modal__footer-actions">
+            <button class="button button--ghost" type="button" data-close-modal="employee-modal">Cancelar</button>
+            <button class="button button--primary" id="save-record" type="submit">Guardar registro</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal modal--compact" id="field-modal" hidden>
+    <div class="modal__backdrop" data-close-modal="field-modal"></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="field-modal-title">
+      <div class="modal__header">
+        <div>
+          <p class="section-tag">Personalizacion</p>
+          <h3 id="field-modal-title">Agregar nuevo campo</h3>
+        </div>
+        <button class="icon-button" type="button" data-close-modal="field-modal" aria-label="Cerrar ventana">×</button>
+      </div>
+
+      <form class="stack-form" id="field-form">
+        <label class="form-control">
+          <span>Categoria</span>
+          <select id="field-category" required></select>
+        </label>
+
+        <label class="form-control">
+          <span>Nombre visible del campo</span>
+          <input id="field-label" type="text" placeholder="Ejemplo: Fecha de renovacion" required>
+        </label>
+
+        <label class="form-control">
+          <span>Tipo</span>
+          <select id="field-type">
+            <option value="text">Texto</option>
+            <option value="number">Numero</option>
+            <option value="date">Fecha</option>
+            <option value="email">Correo</option>
+            <option value="tel">Telefono</option>
+            <option value="textarea">Texto largo</option>
+            <option value="select">Lista desplegable</option>
+          </select>
+        </label>
+
+        <label class="form-control" id="field-options-control" hidden>
+          <span>Opciones separadas por coma</span>
+          <input id="field-options" type="text" placeholder="Activo, Baja, Renuncia">
+        </label>
+
+        <div class="modal__footer">
+          <p>Este campo quedara disponible para todos los futuros registros.</p>
+          <div class="modal__footer-actions">
+            <button class="button button--ghost" type="button" data-close-modal="field-modal">Cancelar</button>
+            <button class="button button--primary" type="submit">Guardar campo</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal modal--compact" id="category-modal" hidden>
+    <div class="modal__backdrop" data-close-modal="category-modal"></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="category-modal-title">
+      <div class="modal__header">
+        <div>
+          <p class="section-tag">Escalabilidad</p>
+          <h3 id="category-modal-title">Crear nueva categoria</h3>
+        </div>
+        <button class="icon-button" type="button" data-close-modal="category-modal" aria-label="Cerrar ventana">×</button>
+      </div>
+
+      <form class="stack-form" id="category-form">
+        <label class="form-control">
+          <span>Nombre de la categoria</span>
+          <input id="category-name" type="text" placeholder="Ejemplo: Capacitacion" required>
+        </label>
+
+        <label class="form-control">
+          <span>Descripcion breve</span>
+          <textarea id="category-description" rows="3" placeholder="Describe el objetivo de esta nueva categoria"></textarea>
+        </label>
+
+        <div class="modal__footer">
+          <p>La categoria aparecera como una nueva seccion del formulario.</p>
+          <div class="modal__footer-actions">
+            <button class="button button--ghost" type="button" data-close-modal="category-modal">Cancelar</button>
+            <button class="button button--primary" type="submit">Crear categoria</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
